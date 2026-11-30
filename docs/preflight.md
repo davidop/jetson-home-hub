@@ -1,0 +1,3 @@
+# Read-only preflight (CORE-01)
+Run `python3 -B preflight.py` locally. No packages, network, subprocesses, privilege escalation or configuration changes. Reads bounded Linux metadata and checks executable presence without invoking tools. Output excludes raw model strings, hostnames, addresses, serials and environment variables. Missing information is unknown; executable presence does not establish runtime compatibility. The native read-only recommendation is conservative, not a deployment decision.
+Tests: `python3 -B -m unittest discover -s tests -v`. Fixtures are simulation, not physical Nano evidence. Python 3.6 syntax target; actual JetPack compatibility and performance remain unverified. Do not publish real host reports without reviewing them.
