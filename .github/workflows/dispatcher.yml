@@ -1,0 +1,32 @@
+name: Factory dispatcher (admission only)
+on:
+  workflow_dispatch:
+  issues:
+    types: [opened, reopened, labeled]
+permissions:
+  issues: read
+  pull-requests: read
+  contents: read
+concurrency:
+  group: factory-dispatcher
+  cancel-in-progress: false
+jobs:
+  admission:
+    if: github.event_name == 'workflow_dispatch' || (github.event.action == 'labeled' && github.event.label.name == 'factory:ready' && github.event.sender.login == github.repository_owner)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Select approved backlog item without executing issue content
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -eu
+          gh api --paginate "repos/$REPO/issues?state=open&labels=factory%3Aready&per_page=100" --jq '.[] | select(.pull_request == null) | .number' > "$RUNNER_TEMP/approved"
+          selected=$(sort -n "$RUNNER_TEMP/approved" | head -n 1)
+          if [ -z "$selected" ]; then
+            echo "No approved backlog item" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          printf 'Selected issue #%s; agent execution held until validated zero-cost runtime.\n' "$selected" >> "$GITHUB_STEP_SUMMARY"
+          echo "Admission only; no agent calls, issue writes, or merge."
