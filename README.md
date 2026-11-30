@@ -20,3 +20,14 @@ JetPack 4 is legacy: isolate the device, do not expose inbound internet ports, d
 
 ## Validation
 All compatibility and resource budgets must be tested on the original 4 GB board. No production deployment is claimed.
+
+
+## Visual prototypes / Prototipos visuales
+
+Conceptual designs, not screenshots of working software. / Diseños conceptuales, no capturas de software operativo.
+
+![Mission Control prototype](docs/screenshots/mission-control.svg)
+
+![Agentic Workflow prototype](docs/screenshots/agentic-workflow.svg)
+
+[Explore all 12 visual prototypes / Ver galería completa](docs/screenshots/README.md)
