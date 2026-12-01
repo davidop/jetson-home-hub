@@ -33,3 +33,19 @@ class PreflightTests(unittest.TestCase):
             self.assertNotIn("secret", str(result).lower())
             self.assertNotIn("private", str(result).lower())
             self.assertFalse(result["hardware_validated"])
+
+    def test_alternate_root_is_always_simulation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            result = probe(Path(tmp))
+            self.assertEqual(result["evidence"], "simulation")
+            self.assertIsNone(result["python"])
+            self.assertIsNone(result["docker_available"])
+            self.assertFalse(result["hardware_validated"])
+
+    def test_model_after_null_is_not_evidence(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            path = root / "proc/device-tree/model"
+            path.parent.mkdir(parents=True)
+            path.write_bytes(b"Unknown board\x00NVIDIA Jetson Nano")
+            self.assertEqual(probe(root)["board_candidate"], "unknown")

@@ -16,9 +16,12 @@ def read_small(path):
 
 
 def probe(root=Path("/"), simulated=False):
+    # Alternate roots are fixtures, never evidence of the executing host.
+    root = Path(root)
+    simulated = simulated or root != Path("/")
     model = read_small(root / "proc/device-tree/model").lower()
     memory = read_small(root / "proc/meminfo")
-    match = re.search(r"^MemTotal:\s+(\d+)\s+kB$", memory, re.M)
+    match = re.search(r"^MemTotal:[ \t]+([0-9]{1,12})[ \t]+kB$", memory, re.M)
     release = read_small(root / "etc/nv_tegra_release")
     l4t = re.search(r"^# R(\d+) \(release\), REVISION: ([0-9.]+)", release)
     os_release = read_small(root / "etc/os-release")
@@ -29,7 +32,7 @@ def probe(root=Path("/"), simulated=False):
     return {
         "schema_version": 1,
         "evidence": "simulation" if simulated else "local_observation",
-        "board_candidate": "jetson_nano" if "jetson nano" in model else "unknown",
+        "board_candidate": "jetson_nano" if "jetson nano" in model.split("\x00", 1)[0] and "orin" not in model.split("\x00", 1)[0] else "unknown",
         "architecture": arch,
         "memory_kib": int(match.group(1)) if match else None,
         "l4t": "{}.{}".format(*l4t.groups()) if l4t else None,
